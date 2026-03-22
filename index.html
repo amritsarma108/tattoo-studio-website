@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INKBLOOD — Premium Tattoo Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+   ============================================================ */
+:root {
+  --black:       #060608;
+  --deep:        #0e0c10;
+  --charcoal:    #1a1720;
+  --graphite:    #2a2730;
+  --smoke:       #3d3a42;
+  --ash:         #6b6875;
+  --silver:      #9e9aab;
+  --ghost:       #ccc8d8;
+  --white:       #f0eef5;
+  --crimson:     #9b1d2a;
+  --blood:       #c0392b;
+  --scarlet:     #e74c3c;
+  --gold:        #c9a84c;
+  --gold-light:  #e8c96e;
+  --gold-dim:    #7a6229;
+  --accent:      #ff2d55;
+
+  --font-display: 'Cinzel Decorative', serif;
+  --font-heading: 'Cinzel', serif;
+  --font-body:    'Cormorant Garamond', serif;
+  --font-mono:    'Space Mono', monospace;
+
+  --nav-h: 80px;
+  --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.7;
+  cursor: none;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--crimson); color: var(--white); }
+
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+a { text-decoration: none; color: inherit; }
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+#cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--scarlet);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.3s var(--ease), height 0.3s var(--ease), background 0.3s;
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(201,168,76,0.6);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: left 0.12s var(--ease), top 0.12s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease), border-color 0.3s;
+}
+body:has(a:hover) #cursor { width: 20px; height: 20px; background: var(--gold); }
+body:has(a:hover) #cursor-ring { width: 52px; height: 52px; border-color: var(--gold); }
+body:has(.btn:hover) #cursor { transform: translate(-50%, -50%) scale(1.5); }
+
+/* ============================================================
+   NOISE OVERLAY
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 9990;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--crimson); border-radius: 2px; }
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  padding: 0 5%;
+  transition: background 0.5s, backdrop-filter 0.5s;
+}
+nav.scrolled {
+  background: rgba(6,6,8,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  flex: 1;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--silver);
+  position: relative;
+  transition: color 0.3s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width 0.3s var(--ease);
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  margin-left: 2.5rem;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 0.7rem 1.8rem;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  transition: background 0.3s, color 0.3s;
+}
+.nav-cta:hover { background: var(--gold); color: var(--black); }
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: none;
+  z-index: 1001;
+}
+.hamburger span {
+  display: block;
+  width: 28px; height: 2px;
+  background: var(--white);
+  transition: transform 0.4s, opacity 0.4s;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(6,6,8,0.97);
+  z-index: 999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.mobile-menu.open { opacity: 1; pointer-events: all; }
+.mobile-menu a {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  color: var(--white);
+  letter-spacing: 0.08em;
+  transition: color 0.3s;
+}
+.mobile-menu a:hover { color: var(--gold); }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero {
+  position: relative;
+  height: 100vh;
+  min-height: 700px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero-bg img {
+  transform: scale(1.12);
+  animation: heroZoom 20s ease-in-out infinite alternate;
+  filter: brightness(0.28) saturate(0.7);
+}
+@keyframes heroZoom {
+  from { transform: scale(1.12); }
+  to   { transform: scale(1.22); }
+}
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(6,6,8,0.9) 40%, rgba(155,29,42,0.25) 80%, transparent);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 0 8%;
+  max-width: 900px;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2rem;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.8s 0.2s var(--ease) forwards;
+}
+.hero-tag::before {
+  content: '';
+  display: block;
+  width: 40px; height: 1px;
+  background: var(--gold);
+}
+.hero-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 9rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.1em;
+  opacity: 0;
+  animation: fadeUp 0.9s 0.4s var(--ease) forwards;
+}
+.hero-h1 .line-red { 
+  display: block;
+  color: var(--blood); 
+  -webkit-text-stroke: 1px var(--crimson);
+}
+.hero-h1 .line-outline {
+  display: block;
+  -webkit-text-stroke: 1.5px rgba(201,168,76,0.7);
+  color: transparent;
+}
+.hero-sub {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 300;
+  color: var(--ghost);
+  max-width: 480px;
+  margin: 2rem 0 3rem;
+  opacity: 0;
+  animation: fadeUp 0.9s 0.6s var(--ease) forwards;
+}
+.hero-actions {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.9s 0.8s var(--ease) forwards;
+}
+.btn {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 1.1rem 2.8rem;
+  transition: all 0.3s var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary {
+  background: var(--blood);
+  color: var(--white);
+  border: 1px solid var(--blood);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--crimson);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease);
+}
+.btn-primary:hover::before { transform: scaleX(1); }
+.btn-primary span { position: relative; z-index: 1; }
+.btn-ghost {
+  color: var(--gold);
+  border: 1px solid rgba(201,168,76,0.4);
+}
+.btn-ghost:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+
+.hero-scroll {
+  position: absolute;
+  bottom: 3rem;
+  right: 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 2;
+  opacity: 0;
+  animation: fadeIn 1s 1.4s forwards;
+}
+.scroll-line {
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, transparent, var(--gold));
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { transform: scaleY(1); opacity: 0.6; }
+  50% { transform: scaleY(1.3); opacity: 1; }
+}
+.scroll-text {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  writing-mode: vertical-rl;
+}
+
+/* Hero stats bar */
+.hero-stats {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 3;
+  display: flex;
+  border-top: 1px solid rgba(201,168,76,0.12);
+  backdrop-filter: blur(10px);
+  background: rgba(6,6,8,0.5);
+}
+.stat-item {
+  flex: 1;
+  padding: 1.5rem 2rem;
+  border-right: 1px solid rgba(201,168,76,0.1);
+  opacity: 0;
+  animation: fadeIn 0.8s calc(1.2s + var(--i) * 0.1s) forwards;
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--gold);
+  font-weight: 700;
+  line-height: 1;
+}
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ash);
+  margin-top: 0.4rem;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* ============================================================
+   SECTION COMMONS
+   ============================================================ */
+section { position: relative; overflow: hidden; }
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.2rem;
+}
+.section-label::before {
+  content: '';
+  display: block;
+  width: 32px; height: 1px;
+  background: var(--gold);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 4.5rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.section-title .accent { color: var(--blood); }
+.section-body {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: var(--silver);
+  max-width: 560px;
+  line-height: 1.8;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+.reveal.revealed { opacity: 1; transform: translateY(0); }
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+.reveal-left.revealed { opacity: 1; transform: translateX(0); }
+.reveal-right {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+.reveal-right.revealed { opacity: 1; transform: translateX(0); }
+
+/* ============================================================
+   MARQUEE TICKER
+   ============================================================ */
+.ticker {
+  overflow: hidden;
+  border-top: 1px solid rgba(201,168,76,0.15);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  background: var(--deep);
+  padding: 1rem 0;
+}
+.ticker-track {
+  display: flex;
+  gap: 0;
+  white-space: nowrap;
+  animation: ticker 24s linear infinite;
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0 2rem;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.ticker-item .dot {
+  display: inline-block;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ============================================================
+   ABOUT SECTION
+   ============================================================ */
+#about {
+  padding: 10rem 8%;
+  background: var(--deep);
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: center;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.about-images {
+  position: relative;
+  height: 650px;
+}
+.about-img-main {
+  position: absolute;
+  top: 0; left: 0;
+  width: 78%; height: 82%;
+  overflow: hidden;
+}
+.about-img-main img {
+  transition: transform 0.8s var(--ease);
+}
+.about-img-main:hover img { transform: scale(1.04); }
+.about-img-side {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 52%; height: 52%;
+  overflow: hidden;
+  border: 3px solid var(--black);
+}
+.about-img-side img {
+  transition: transform 0.8s var(--ease);
+}
+.about-img-side:hover img { transform: scale(1.06); }
+.about-badge {
+  position: absolute;
+  top: 42%;
+  left: 62%;
+  transform: translate(-50%, -50%);
+  width: 110px; height: 110px;
+  background: var(--blood);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 3;
+  border: 3px solid var(--black);
+  animation: rotateBadge 12s linear infinite;
+}
+@keyframes rotateBadge {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.about-badge-inner {
+  font-family: var(--font-display);
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  animation: rotateBadgeInner 12s linear infinite reverse;
+}
+@keyframes rotateBadgeInner {
+  to { transform: rotate(360deg); }
+}
+.about-text { }
+.about-text .section-title { margin-bottom: 1.5rem; }
+.about-desc {
+  font-size: 1.15rem;
+  color: var(--silver);
+  line-height: 1.9;
+  margin-bottom: 2rem;
+}
+.about-signature {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.sig-avatar {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--gold-dim);
+  flex-shrink: 0;
+}
+.sig-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--white);
+  font-weight: 700;
+}
+.sig-title {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 0.2rem;
+}
+.about-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  margin-top: 2.5rem;
+}
+.value-item {
+  padding: 1.2rem;
+  border: 1px solid rgba(201,168,76,0.12);
+  background: rgba(201,168,76,0.03);
+  transition: border-color 0.3s, background 0.3s;
+}
+.value-item:hover {
+  border-color: rgba(201,168,76,0.35);
+  background: rgba(201,168,76,0.06);
+}
+.value-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+.value-name {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.3rem;
+}
+.value-desc { font-size: 0.9rem; color: var(--ash); }
+
+/* ============================================================
+   SERVICES SECTION
+   ============================================================ */
+#services {
+  padding: 10rem 8%;
+  background: var(--black);
+}
+.services-header {
+  max-width: 1300px;
+  margin: 0 auto 5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+}
+.services-grid {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.1);
+}
+.service-card {
+  background: var(--black);
+  padding: 3rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s;
+  cursor: none;
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(155,29,42,0.08) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.service-card:hover { background: var(--charcoal); }
+.service-card:hover::before { opacity: 1; }
+.service-num {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(201,168,76,0.08);
+  position: absolute;
+  top: 1.5rem; right: 2rem;
+  transition: color 0.4s;
+  user-select: none;
+}
+.service-card:hover .service-num { color: rgba(201,168,76,0.15); }
+.service-icon {
+  width: 48px; height: 48px;
+  background: var(--crimson);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 1.8rem;
+  transition: background 0.3s, transform 0.3s;
+}
+.service-card:hover .service-icon { background: var(--blood); transform: rotate(-5deg) scale(1.05); }
+.service-name {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 0.8rem;
+}
+.service-desc { font-size: 0.95rem; color: var(--ash); line-height: 1.7; }
+.service-price {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--gold);
+}
+.service-price span {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--ash);
+  display: block;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   GALLERY SECTION
+   ============================================================ */
+#gallery {
+  padding: 10rem 8%;
+  background: var(--deep);
+}
+.gallery-header {
+  max-width: 1300px;
+  margin: 0 auto 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.gallery-filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--ash);
+  background: transparent;
+  cursor: none;
+  transition: all 0.3s;
+}
+.filter-btn.active,
+.filter-btn:hover {
+  background: var(--blood);
+  border-color: var(--blood);
+  color: var(--white);
+}
+.gallery-masonry {
+  max-width: 1300px;
+  margin: 0 auto;
+  columns: 4;
+  column-gap: 1rem;
+}
+.gallery-item {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+}
+.gallery-item img {
+  height: auto;
+  transition: transform 0.6s var(--ease);
+  display: block;
+  width: 100%;
+}
+.gallery-item:hover img { transform: scale(1.06); }
+.gallery-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(6,6,8,0.85) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.5rem;
+}
+.gallery-item:hover .gallery-overlay { opacity: 1; }
+.gallery-info-name {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.gallery-info-style {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  margin-top: 0.2rem;
+}
+
+/* Lightbox */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  z-index: 9000;
+  align-items: center;
+  justify-content: center;
+}
+.lightbox.open { display: flex; }
+.lightbox-img {
+  max-width: 88vw;
+  max-height: 88vh;
+  object-fit: contain;
+}
+.lightbox-close {
+  position: absolute;
+  top: 2rem; right: 2rem;
+  font-size: 2rem;
+  color: var(--white);
+  cursor: none;
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  transition: color 0.3s;
+}
+.lightbox-close:hover { color: var(--gold); }
+
+/* ============================================================
+   PROCESS SECTION
+   ============================================================ */
+#process {
+  padding: 10rem 8%;
+  background: var(--black);
+}
+.process-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7rem;
+  align-items: center;
+}
+.process-steps { counter-reset: step; }
+.step-item {
+  display: flex;
+  gap: 2rem;
+  padding: 2.5rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  transition: padding 0.3s;
+}
+.step-item:first-child { padding-top: 0; }
+.step-item:hover { padding-left: 1rem; }
+.step-num {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 900;
+  color: rgba(192,57,43,0.2);
+  line-height: 1;
+  counter-increment: step;
+  transition: color 0.3s;
+}
+.step-item:hover .step-num { color: rgba(192,57,43,0.6); }
+.step-content-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 0.6rem;
+}
+.step-content-desc { font-size: 0.95rem; color: var(--ash); }
+.process-visual {
+  position: relative;
+  height: 650px;
+}
+.process-img {
+  width: 100%; height: 100%;
+  overflow: hidden;
+}
+.process-img img { filter: brightness(0.6) saturate(0.8); }
+.process-overlay-card {
+  position: absolute;
+  bottom: -2rem;
+  left: -2rem;
+  background: var(--charcoal);
+  border: 1px solid rgba(201,168,76,0.2);
+  padding: 2rem 2.5rem;
+  max-width: 280px;
+}
+.poc-num {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  color: var(--gold);
+  font-weight: 700;
+  line-height: 1;
+}
+.poc-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ash);
+  margin-top: 0.4rem;
+}
+
+/* ============================================================
+   ARTISTS SECTION
+   ============================================================ */
+#artists {
+  padding: 10rem 8%;
+  background: var(--deep);
+}
+.artists-header {
+  max-width: 1300px;
+  margin: 0 auto 5rem;
+  text-align: center;
+}
+.artists-header .section-body { margin: 1.5rem auto 0; text-align: center; }
+.artists-grid {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(255,255,255,0.04);
+}
+.artist-card {
+  background: var(--deep);
+  overflow: hidden;
+  position: relative;
+  cursor: none;
+}
+.artist-img {
+  height: 420px;
+  overflow: hidden;
+  position: relative;
+}
+.artist-img img {
+  transition: transform 0.7s var(--ease), filter 0.5s;
+  filter: saturate(0.5) brightness(0.7);
+}
+.artist-card:hover .artist-img img {
+  transform: scale(1.08);
+  filter: saturate(0.8) brightness(0.8);
+}
+.artist-info {
+  padding: 1.8rem 1.5rem;
+  background: var(--deep);
+  position: relative;
+}
+.artist-info::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 1.5rem;
+  width: 0; height: 2px;
+  background: var(--blood);
+  transition: width 0.5s var(--ease);
+}
+.artist-card:hover .artist-info::before { width: calc(100% - 3rem); }
+.artist-name {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 0.3rem;
+}
+.artist-style {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+}
+.artist-desc { font-size: 0.9rem; color: var(--ash); line-height: 1.6; }
+.artist-social {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+}
+.social-link {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--ash);
+  transition: border-color 0.3s, color 0.3s, background 0.3s;
+}
+.social-link:hover { border-color: var(--gold); color: var(--gold); }
+.artist-ribbon {
+  position: absolute;
+  top: 1.5rem; left: 1.5rem;
+  background: var(--blood);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white);
+  padding: 0.3rem 0.7rem;
+  z-index: 2;
+}
+
+/* ============================================================
+   PARALLAX DIVIDER
+   ============================================================ */
+.parallax-divider {
+  position: relative;
+  height: 500px;
+  overflow: hidden;
+}
+.parallax-divider-bg {
+  position: absolute;
+  inset: -20%;
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.2) saturate(0.4);
+}
+.parallax-divider-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+.parallax-quote {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 300;
+  line-height: 1.3;
+  max-width: 800px;
+  color: var(--white);
+}
+.parallax-quote em { color: var(--gold); font-style: normal; font-family: var(--font-display); }
+.parallax-divider::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--black), transparent 30%, transparent 70%, var(--deep));
+  z-index: 1;
+}
+
+/* ============================================================
+   TESTIMONIALS SECTION
+   ============================================================ */
+#testimonials {
+  padding: 10rem 8%;
+  background: var(--deep);
+}
+.testimonials-header {
+  max-width: 1300px;
+  margin: 0 auto 5rem;
+  text-align: center;
+}
+.testimonials-track-wrapper {
+  max-width: 1300px;
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+}
+.testimonials-track-wrapper::before,
+.testimonials-track-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 100px;
+  z-index: 2;
+}
+.testimonials-track-wrapper::before {
+  left: 0;
+  background: linear-gradient(to right, var(--deep), transparent);
+}
+.testimonials-track-wrapper::after {
+  right: 0;
+  background: linear-gradient(to left, var(--deep), transparent);
+}
+.testimonials-track {
+  display: flex;
+  gap: 2rem;
+  transition: transform 0.5s var(--ease);
+}
+.testimonial-card {
+  flex-shrink: 0;
+  width: calc(33.333% - 1.35rem);
+  background: var(--charcoal);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 2.5rem;
+  position: relative;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.testimonial-card:hover {
+  border-color: rgba(201,168,76,0.2);
+  transform: translateY(-4px);
+}
+.testimonial-card::before {
+  content: '\201C';
+  position: absolute;
+  top: 1rem; right: 2rem;
+  font-family: var(--font-display);
+  font-size: 6rem;
+  line-height: 1;
+  color: rgba(192,57,43,0.12);
+  pointer-events: none;
+}
+.testimonial-text {
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ghost);
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.author-avatar {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--gold-dim);
+  flex-shrink: 0;
+}
+.author-name {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.author-info {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-top: 0.2rem;
+}
+.testimonial-stars { color: var(--gold); font-size: 0.75rem; margin-bottom: 1rem; letter-spacing: 0.1em; }
+.testimonials-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 3rem;
+}
+.t-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--graphite);
+  cursor: none;
+  transition: background 0.3s, transform 0.3s;
+}
+.t-dot.active { background: var(--gold); transform: scale(1.4); }
+
+/* ============================================================
+   PRICING SECTION
+   ============================================================ */
+#pricing {
+  padding: 10rem 8%;
+  background: var(--black);
+}
+.pricing-header {
+  max-width: 1300px;
+  margin: 0 auto 5rem;
+  text-align: center;
+}
+.pricing-cards {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.price-card {
+  padding: 3rem 2.5rem;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--charcoal);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.price-card:hover {
+  border-color: rgba(201,168,76,0.25);
+  transform: translateY(-6px);
+}
+.price-card.featured {
+  border-color: var(--blood);
+  background: linear-gradient(145deg, var(--charcoal) 0%, rgba(155,29,42,0.15) 100%);
+}
+.price-card.featured .featured-badge {
+  position: absolute;
+  top: 1.5rem; right: -2rem;
+  background: var(--blood);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white);
+  padding: 0.3rem 3rem;
+  transform: rotate(45deg);
+}
+.price-tier {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+.price-amount {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+.price-amount sup { font-size: 1.4rem; vertical-align: super; }
+.price-period { font-family: var(--font-mono); font-size: 0.6rem; color: var(--ash); letter-spacing: 0.15em; }
+.price-divider {
+  width: 40px; height: 2px;
+  background: var(--blood);
+  margin: 1.8rem 0;
+}
+.price-features { list-style: none; margin-bottom: 2.5rem; }
+.price-features li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  font-size: 0.95rem;
+  color: var(--silver);
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.price-features li::before { content: '✦'; color: var(--gold); font-size: 0.6rem; margin-top: 0.4rem; flex-shrink: 0; }
+.price-features li.inactive { color: var(--smoke); }
+.price-features li.inactive::before { color: var(--graphite); }
+.btn-price {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 1.1rem;
+  border: 1px solid var(--blood);
+  color: var(--white);
+  background: transparent;
+  cursor: none;
+  transition: background 0.3s;
+}
+.btn-price:hover,
+.price-card.featured .btn-price { background: var(--blood); }
+
+/* ============================================================
+   BOOKING SECTION
+   ============================================================ */
+#booking {
+  padding: 10rem 8%;
+  background: var(--deep);
+  position: relative;
+  overflow: hidden;
+}
+#booking::before {
+  content: 'BOOK';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: 30vw;
+  font-weight: 900;
+  color: rgba(255,255,255,0.015);
+  pointer-events: none;
+  white-space: nowrap;
+  user-select: none;
+}
+.booking-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 6rem;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.booking-text .section-title { margin-bottom: 1.5rem; }
+.booking-text .section-body { margin-bottom: 3rem; }
+.booking-contact-items { margin-top: 2rem; }
+.contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.ci-icon {
+  width: 42px; height: 42px;
+  background: rgba(192,57,43,0.15);
+  border: 1px solid rgba(192,57,43,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  transition: background 0.3s;
+}
+.contact-item:hover .ci-icon { background: rgba(192,57,43,0.3); }
+.ci-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.2rem;
+}
+.ci-value { font-size: 1rem; color: var(--ghost); }
+.booking-form {
+  background: var(--charcoal);
+  border: 1px solid rgba(201,168,76,0.12);
+  padding: 3.5rem;
+}
+.form-title {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.form-group { margin-bottom: 1.5rem; }
+.form-group label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ash);
+  margin-bottom: 0.6rem;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: var(--graphite);
+  border: 1px solid rgba(255,255,255,0.07);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  padding: 0.9rem 1.2rem;
+  outline: none;
+  transition: border-color 0.3s;
+  -webkit-appearance: none;
+  cursor: none;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--gold-dim); }
+.form-group textarea { min-height: 120px; resize: vertical; }
+.form-group select option { background: var(--charcoal); }
+.btn-submit {
+  width: 100%;
+  padding: 1.3rem;
+  background: var(--blood);
+  border: none;
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: background 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-submit:hover { background: var(--crimson); }
+.form-success {
+  display: none;
+  text-align: center;
+  padding: 3rem;
+}
+.form-success .check { font-size: 3rem; margin-bottom: 1rem; }
+.form-success p {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ============================================================
+   MAP / LOCATION SECTION
+   ============================================================ */
+#location {
+  background: var(--black);
+  padding: 6rem 8%;
+}
+.location-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 5rem;
+  align-items: center;
+}
+.location-info .section-title { margin-bottom: 1.5rem; }
+.hours-grid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.hours-item {
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-right: 1px solid rgba(255,255,255,0.05);
+}
+.hours-item:nth-child(even) { border-right: none; }
+.hours-day {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.hours-time { font-size: 0.9rem; color: var(--ghost); margin-top: 0.2rem; }
+.hours-closed { color: var(--crimson); }
+.map-placeholder {
+  height: 400px;
+  background: var(--charcoal);
+  border: 1px solid rgba(201,168,76,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.map-placeholder img {
+  filter: brightness(0.5) saturate(0.2) sepia(0.5);
+}
+.map-pin-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6,6,8,0.4);
+}
+.map-pin { font-size: 3rem; animation: pinBounce 2s ease-in-out infinite; }
+@keyframes pinBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.map-address {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  text-align: center;
+  color: var(--gold);
+  margin-top: 1rem;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  background: var(--black);
+  border-top: 1px solid rgba(201,168,76,0.12);
+  padding: 5rem 8% 2rem;
+}
+.footer-grid {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 4rem;
+  padding-bottom: 4rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.footer-brand-name {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--white);
+  margin-bottom: 1rem;
+}
+.footer-brand-name span { color: var(--gold); }
+.footer-brand-desc { font-size: 0.95rem; color: var(--ash); line-height: 1.8; max-width: 300px; }
+.footer-social { display: flex; gap: 0.8rem; margin-top: 2rem; }
+.footer-social a {
+  width: 38px; height: 38px;
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--ash);
+  transition: all 0.3s;
+}
+.footer-social a:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.06); }
+.footer-col-title {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 1.8rem;
+}
+.footer-links { list-style: none; }
+.footer-links li { margin-bottom: 0.9rem; }
+.footer-links a {
+  font-size: 0.95rem;
+  color: var(--ash);
+  transition: color 0.3s, padding-left 0.3s;
+  display: inline-block;
+}
+.footer-links a:hover { color: var(--gold); padding-left: 0.5rem; }
+.footer-newsletter input {
+  width: 100%;
+  background: var(--charcoal);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 0.8rem 1rem;
+  outline: none;
+  margin-bottom: 0.8rem;
+  transition: border-color 0.3s;
+  cursor: none;
+}
+.footer-newsletter input:focus { border-color: var(--gold-dim); }
+.footer-newsletter button {
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--blood);
+  border: none;
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: background 0.3s;
+}
+.footer-newsletter button:hover { background: var(--crimson); }
+.footer-bottom {
+  max-width: 1300px;
+  margin: 2rem auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footer-copy {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--smoke);
+  text-transform: uppercase;
+}
+.footer-legal {
+  display: flex;
+  gap: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.footer-legal a { color: var(--smoke); transition: color 0.3s; }
+.footer-legal a:hover { color: var(--gold); }
+
+/* Back to top */
+.back-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 46px; height: 46px;
+  background: var(--blood);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  z-index: 100;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.4s, transform 0.4s, background 0.3s;
+  cursor: none;
+}
+.back-top.visible { opacity: 1; transform: translateY(0); }
+.back-top:hover { background: var(--crimson); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1100px) {
+  .artists-grid { grid-template-columns: repeat(2, 1fr); }
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-masonry { columns: 3; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .pricing-cards { grid-template-columns: 1fr; max-width: 420px; }
+}
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-images { height: 500px; }
+  .process-inner { grid-template-columns: 1fr; }
+  .booking-inner { grid-template-columns: 1fr; }
+  .location-inner { grid-template-columns: 1fr; }
+  .hero-stats { display: none; }
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .mobile-menu { display: flex; }
+  .services-header { flex-direction: column; align-items: flex-start; }
+  .gallery-header { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 680px) {
+  .gallery-masonry { columns: 2; }
+  .artists-grid { grid-template-columns: 1fr; }
+  .testimonial-card { width: calc(100% - 0px); }
+  .form-row { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .about-values { grid-template-columns: 1fr; }
+  .hours-grid { grid-template-columns: 1fr; }
+  .hours-item { border-right: none; }
+}
+
+/* Ink drip animation */
+@keyframes inkDrip {
+  0% { clip-path: inset(0 0 100% 0); }
+  100% { clip-path: inset(0 0 0% 0); }
+}
+.ink-reveal {
+  animation: inkDrip 1s var(--ease) forwards;
+  animation-play-state: paused;
+}
+.ink-reveal.revealed {
+  animation-play-state: running;
+}
+
+/* Glitch effect on logo hover */
+.nav-logo:hover {
+  animation: glitch 0.4s steps(1, end);
+}
+@keyframes glitch {
+  0%, 100% { text-shadow: none; transform: none; }
+  20% { text-shadow: -2px 0 var(--blood), 2px 0 #00ffff; transform: skewX(-1deg); }
+  40% { text-shadow: 2px 0 var(--blood), -2px 0 #00ffff; transform: skewX(1deg); }
+  60% { text-shadow: none; transform: none; }
+  80% { text-shadow: 1px 0 var(--blood); transform: skewX(-0.5deg); }
+}
+
+/* Loading animation */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  transition: opacity 0.8s, visibility 0.8s;
+}
+#loader.gone { opacity: 0; visibility: hidden; }
+.loader-logo {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  color: var(--white);
+  letter-spacing: 0.15em;
+}
+.loader-logo span { color: var(--gold); }
+.loader-bar {
+  width: 200px; height: 2px;
+  background: var(--graphite);
+  position: relative;
+  overflow: hidden;
+}
+.loader-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--blood), var(--gold));
+  animation: loaderAnim 1.8s ease forwards;
+}
+@keyframes loaderAnim {
+  to { left: 100%; }
+}
+.loader-text {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">INK<span>BLOOD</span></div>
+  <div class="loader-bar"></div>
+  <div class="loader-text">Loading Your Experience...</div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- BACK TO TOP -->
+<a href="#hero" class="back-top" id="backTop">↑</a>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#gallery" onclick="closeMobile()">Gallery</a>
+  <a href="#artists" onclick="closeMobile()">Artists</a>
+  <a href="#booking" onclick="closeMobile()">Book Now</a>
+</div>
+
+<!-- NAVIGATION -->
+<nav id="navbar">
+  <div class="nav-logo">INK<span>BLOOD</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#artists">Artists</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#location">Visit</a></li>
+  </ul>
+  <a href="#booking" class="nav-cta">Book Session</a>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section id="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?w=1800&q=80" alt="Tattoo Studio">
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">Est. 2009 &mdash; Premium Studio</div>
+    <h1 class="hero-h1">
+      <span class="line-red">Your Skin.</span>
+      <span class="line-outline">Our Canvas.</span>
+    </h1>
+    <p class="hero-sub">Where living art meets timeless craft — every mark tells a story only you can own.</p>
+    <div class="hero-actions">
+      <a href="#booking" class="btn btn-primary"><span>Book a Session</span></a>
+      <a href="#gallery" class="btn btn-ghost">View Gallery</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item" style="--i:0">
+      <div class="stat-num">1.2K+</div>
+      <div class="stat-label">Tattoos Completed</div>
+    </div>
+    <div class="stat-item" style="--i:1">
+      <div class="stat-num">15+</div>
+      <div class="stat-label">Years of Excellence</div>
+    </div>
+    <div class="stat-item" style="--i:2">
+      <div class="stat-num">8</div>
+      <div class="stat-label">Master Artists</div>
+    </div>
+    <div class="stat-item" style="--i:3">
+      <div class="stat-num">98%</div>
+      <div class="stat-label">Client Satisfaction</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker">
+    <span class="ticker-item"><span class="dot"></span>Custom Designs</span>
+    <span class="ticker-item"><span class="dot"></span>Japanese Irezumi</span>
+    <span class="ticker-item"><span class="dot"></span>Neo Traditional</span>
+    <span class="ticker-item"><span class="dot"></span>Fine Line Art</span>
+    <span class="ticker-item"><span class="dot"></span>Black & Grey Realism</span>
+    <span class="ticker-item"><span class="dot"></span>Watercolor Tattoos</span>
+    <span class="ticker-item"><span class="dot"></span>Cover Ups</span>
+    <span class="ticker-item"><span class="dot"></span>Geometric Patterns</span>
+    <span class="ticker-item"><span class="dot"></span>Tribal & Polynesian</span>
+    <span class="ticker-item"><span class="dot"></span>Portrait Realism</span>
+    <span class="ticker-item"><span class="dot"></span>Custom Designs</span>
+    <span class="ticker-item"><span class="dot"></span>Japanese Irezumi</span>
+    <span class="ticker-item"><span class="dot"></span>Neo Traditional</span>
+    <span class="ticker-item"><span class="dot"></span>Fine Line Art</span>
+    <span class="ticker-item"><span class="dot"></span>Black & Grey Realism</span>
+    <span class="ticker-item"><span class="dot"></span>Watercolor Tattoos</span>
+    <span class="ticker-item"><span class="dot"></span>Cover Ups</span>
+    <span class="ticker-item"><span class="dot"></span>Geometric Patterns</span>
+    <span class="ticker-item"><span class="dot"></span>Tribal & Polynesian</span>
+    <span class="ticker-item"><span class="dot"></span>Portrait Realism</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     ABOUT SECTION
+     ============================================================ -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-images reveal-left">
+      <div class="about-img-main">
+        <img src="https://images.unsplash.com/photo-1611501275019-9b5cda994e8d?w=900&q=80" alt="Tattoo artist at work">
+      </div>
+      <div class="about-img-side">
+        <img src="https://images.unsplash.com/photo-1542727313-4f3e99aa2568?w=600&q=80" alt="Tattoo detail">
+      </div>
+      <div class="about-badge">
+        <div class="about-badge-inner">★ AWARD WINNING ★ STUDIO ★ SINCE 2009</div>
+      </div>
+    </div>
+
+    <div class="about-text reveal-right">
+      <div class="section-label">Our Story</div>
+      <h2 class="section-title">Art Born From <span class="accent">Passion</span></h2>
+      <p class="about-desc">INKBLOOD was founded by a collective of obsessive artists who believed tattooing is the purest form of permanent self-expression. We don't just apply ink — we architect identity, sculpt emotion, and collaborate with you to birth something neither of us could create alone.</p>
+      <p class="about-desc">Our studio is a sanctuary for those who refuse the ordinary. Every needle, every session, every scar of beauty is treated with reverence for the art and respect for your body.</p>
+
+      <div class="about-values">
+        <div class="value-item">
+          <div class="value-icon">⚕</div>
+          <div class="value-name">Sterilized Always</div>
+          <div class="value-desc">Medical-grade sterilization on every tool, every session.</div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon">✦</div>
+          <div class="value-name">Custom Only</div>
+          <div class="value-desc">No flash. Every design is original, created just for you.</div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon">◈</div>
+          <div class="value-name">Free Consultation</div>
+          <div class="value-desc">We talk through vision, placement, and style first.</div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon">⌘</div>
+          <div class="value-name">Lifetime Touch-Up</div>
+          <div class="value-desc">One complimentary touch-up for every completed piece.</div>
+        </div>
+      </div>
+
+      <div class="about-signature">
+        <div class="sig-avatar">
+          <img src="https://images.unsplash.com/photo-1568409938619-12e139227838?w=200&q=80" alt="Founder">
+        </div>
+        <div>
+          <div class="sig-name">Marcus Vane</div>
+          <div class="sig-title">Founder & Lead Artist</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SERVICES SECTION
+     ============================================================ -->
+<section id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-label">What We Do</div>
+      <h2 class="section-title">Our <span class="accent">Craft</span></h2>
+    </div>
+    <p class="section-body">Every style demands its own mastery. Our artists specialize across the full spectrum of tattooing — from whisper-fine linework to bold traditional bangers.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal" style="transition-delay:0.0s">
+      <div class="service-num">01</div>
+      <div class="service-icon">✦</div>
+      <div class="service-name">Custom Design</div>
+      <div class="service-desc">Fully original artwork designed in collaboration with you. We sketch, refine, and perfect until it's exactly what lives in your imagination.</div>
+      <div class="service-price"><span>Starting from</span>$150</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.1s">
+      <div class="service-num">02</div>
+      <div class="service-icon">◈</div>
+      <div class="service-name">Black & Grey Realism</div>
+      <div class="service-desc">Hyper-realistic portraiture and illustrative work rendered in timeless black and grey with unmatched depth and detail.</div>
+      <div class="service-price"><span>Starting from</span>$220</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.2s">
+      <div class="service-num">03</div>
+      <div class="service-icon">⌘</div>
+      <div class="service-name">Fine Line Art</div>
+      <div class="service-desc">Delicate single-needle work producing intricate linework of extraordinary precision — botanical, geometric, script, and more.</div>
+      <div class="service-price"><span>Starting from</span>$180</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.0s">
+      <div class="service-num">04</div>
+      <div class="service-icon">☽</div>
+      <div class="service-name">Japanese Traditional</div>
+      <div class="service-desc">Irezumi-inspired full-body compositions and sleeve work rooted in centuries of Japanese iconography and storytelling tradition.</div>
+      <div class="service-price"><span>Starting from</span>$300</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.1s">
+      <div class="service-num">05</div>
+      <div class="service-icon">⚐</div>
+      <div class="service-name">Cover Up Mastery</div>
+      <div class="service-desc">We transform regrettable ink into stunning artwork. Expert coverage analysis and creative concealment strategies with guaranteed results.</div>
+      <div class="service-price"><span>Starting from</span>$250</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.2s">
+      <div class="service-num">06</div>
+      <div class="service-icon">❈</div>
+      <div class="service-name">Watercolor & New Wave</div>
+      <div class="service-desc">Bold color bleeding, soft washes, and contemporary styles that push tattooing into the realm of gallery-worthy fine art.</div>
+      <div class="service-price"><span>Starting from</span>$200</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     GALLERY SECTION
+     ============================================================ -->
+<section id="gallery">
+  <div class="gallery-header">
+    <div class="reveal">
+      <div class="section-label">Portfolio</div>
+      <h2 class="section-title">Living <span class="accent">Masterworks</span></h2>
+    </div>
+    <div class="gallery-filters reveal">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Realism</button>
+      <button class="filter-btn">Fine Line</button>
+      <button class="filter-btn">Japanese</button>
+      <button class="filter-btn">Color</button>
+    </div>
+  </div>
+
+  <div class="gallery-masonry" id="galleryGrid">
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://images.unsplash.com/photo-1604881988758-f76ad2f7aac1?w=600&q=80" alt="Tattoo 1">
+      <div class="gallery-overlay">
+        <div><div class="gallery-info-name">Dragon Sleeve</div><div class="gallery-info-style">Japanese · Marcus V.</div></div>
+      </div>
+    </div>
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://images.unsplash.com/photo-1590246814883-57c511e804bd?w=600&q=80" alt="Tattoo 2">
+      <div class="gallery-overlay">
+        <div><div class="gallery-info-name">Portrait Study</div><div class="gallery-info-style">Realism · Elena K.</div></div>
+      </div>
+    </div>
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://images.unsplash.com/photo-1611501275019-9b5cda994e8d?w=600&q=80" alt="Tattoo 3">
+      <div class="gallery-overlay">
+        <div><div class="gallery-info-name">Botanical Linework</div><div class="gallery-info-style">Fine Line · Sarah M.</div></div>
+      </div>
+    </div>
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://images.unsplash.com/photo-1559827291-72ee739d0d9a?w=600&q=80" alt="Tattoo 4">
+      <div class="gallery-overlay">
+        <div><div class="gallery-info-name">Sacred Geometry</div><div class="gallery-info-style">Geometric · Kai R.</div></div>
+      </div>
+    </div>
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://images.unsplash.com/photo-1512316609839-ce289d3eba0a?w=600&q=80" alt="Tattoo 5">
+      <div class="gallery-overlay">
+        <div><div class="gallery-info-name">Tiger Koi</div><div class="gallery-info-style">Japanese · Marcus V.</div></div>
+      </div>
+    </div>
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://images.unsplash.com/photo-1542727313-4f3e99aa2568?w=600&q=80" alt="Tattoo 6">
+      <div class="gallery-overlay">
+        <div><div class="gallery-info-name">Abstract Bloom</div><div class="gallery-info-style">Watercolor · Sarah M.</div></div>
+      </div>
+    </div>
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?w=600&q=80" alt="Tattoo 7">
+      <div class="gallery-overlay">
+        <div><div class="gallery-info-name">Skull Mandala</div><div class="gallery-info-style">Black & Grey · Kai R.</div></div>
+      </div>
+    </div>
+    <div class="gallery-item reveal" onclick="openLightbox(this)">
+      <img src="https://images.unsplash.com/photo-1568409938619-12e139227838?w=600&q=80" alt="Tattoo 8">
+      <div class="gallery-overlay">
+        <div><div class="gallery-info-name">Serpent Rising</div><div class="gallery-info-style">Neo-Traditional · Elena K.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="">
+</div>
+
+<!-- ============================================================
+     PROCESS SECTION
+     ============================================================ -->
+<section id="process">
+  <div class="process-inner">
+    <div class="reveal-left">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">The <span class="accent">Process</span></h2>
+      <p class="section-body" style="margin-bottom: 3rem;">We've refined every step to make your experience as immersive and comfortable as the final result is extraordinary.</p>
+      <div class="process-steps">
+        <div class="step-item">
+          <div class="step-num">01</div>
+          <div>
+            <div class="step-content-title">Consultation</div>
+            <div class="step-content-desc">We sit down — in studio or virtually — to discuss your vision, placement, size, and style. No judgment, only possibility.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">02</div>
+          <div>
+            <div class="step-content-title">Design Draft</div>
+            <div class="step-content-desc">Your artist creates a bespoke sketch. We refine together until every line feels inevitable. Usually 2–3 rounds of revision.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">03</div>
+          <div>
+            <div class="step-content-title">Session Day</div>
+            <div class="step-content-desc">Arrive rested, fed, and ready. Our studio is a calm sanctuary — music of your choice, water, snacks, and zero rush.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">04</div>
+          <div>
+            <div class="step-content-title">Aftercare & Touch-Up</div>
+            <div class="step-content-desc">We send you home with a complete aftercare kit and guide. One complimentary touch-up session is included with every piece.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-right">
+      <div class="process-visual">
+        <div class="process-img">
+          <img src="https://images.unsplash.com/photo-1573481078394-7745c9b4e9f7?w=800&q=80" alt="Tattooing process">
+        </div>
+        <div class="process-overlay-card">
+          <div class="poc-num">500+</div>
+          <div class="poc-label">Five-Star Reviews Worldwide</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ARTISTS SECTION
+     ============================================================ -->
+<section id="artists">
+  <div class="artists-header reveal">
+    <div class="section-label">Meet The Team</div>
+    <h2 class="section-title">Our <span class="accent">Masters</span></h2>
+    <p class="section-body">Each artist carries a distinct voice. Together, we cover every style with depth and authority.</p>
+  </div>
+
+  <div class="artists-grid">
+    <div class="artist-card reveal" style="transition-delay:0.0s">
+      <div class="artist-img">
+        <div class="artist-ribbon">Lead Artist</div>
+        <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&q=80" alt="Marcus Vane">
+      </div>
+      <div class="artist-info">
+        <div class="artist-name">Marcus Vane</div>
+        <div class="artist-style">Japanese · Realism</div>
+        <div class="artist-desc">15 years of mastery. Specializes in full-body Japanese compositions and hyperrealistic portraiture.</div>
+        <div class="artist-social">
+          <a href="#" class="social-link">ig</a>
+          <a href="#" class="social-link">tt</a>
+        </div>
+      </div>
+    </div>
+    <div class="artist-card reveal" style="transition-delay:0.1s">
+      <div class="artist-img">
+        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&q=80" alt="Elena Kovac">
+      </div>
+      <div class="artist-info">
+        <div class="artist-name">Elena Kovac</div>
+        <div class="artist-style">Fine Line · Botanical</div>
+        <div class="artist-desc">Single-needle specialist. Her botanical and celestial linework is unmatched in delicacy and precision.</div>
+        <div class="artist-social">
+          <a href="#" class="social-link">ig</a>
+          <a href="#" class="social-link">tt</a>
+        </div>
+      </div>
+    </div>
+    <div class="artist-card reveal" style="transition-delay:0.2s">
+      <div class="artist-img">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Kai Ramos">
+      </div>
+      <div class="artist-info">
+        <div class="artist-name">Kai Ramos</div>
+        <div class="artist-style">Geometric · Tribal</div>
+        <div class="artist-desc">Sacred geometry and Polynesian traditions distilled into modern compositions with mathematical perfection.</div>
+        <div class="artist-social">
+          <a href="#" class="social-link">ig</a>
+          <a href="#" class="social-link">tt</a>
+        </div>
+      </div>
+    </div>
+    <div class="artist-card reveal" style="transition-delay:0.3s">
+      <div class="artist-img">
+        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&q=80" alt="Sarah Mori">
+      </div>
+      <div class="artist-info">
+        <div class="artist-name">Sarah Mori</div>
+        <div class="artist-style">Watercolor · Neo-Trad</div>
+        <div class="artist-desc">A painter's instinct applied to skin. Explosive color, painterly blends, and neo-traditional iconography.</div>
+        <div class="artist-social">
+          <a href="#" class="social-link">ig</a>
+          <a href="#" class="social-link">tt</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PARALLAX DIVIDER
+     ============================================================ -->
+<div class="parallax-divider">
+  <div class="parallax-divider-bg" style="background-image: url('https://images.unsplash.com/photo-1598371839696-5c5bb00bdc28?w=1800&q=80')"></div>
+  <div class="parallax-divider-content">
+    <p class="parallax-quote reveal">
+      "Skin is the most intimate canvas —<br>and we treat it with <em>the reverence it deserves.</em>"
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     TESTIMONIALS SECTION
+     ============================================================ -->
+<section id="testimonials">
+  <div class="testimonials-header reveal">
+    <div class="section-label">What Clients Say</div>
+    <h2 class="section-title">Words That <span class="accent">Endure</span></h2>
+  </div>
+
+  <div class="testimonials-track-wrapper">
+    <div class="testimonials-track" id="testimonialsTrack">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Marcus spent three sessions with me refining a concept I couldn't even articulate. The result is a full sleeve that makes strangers stop me on the street. INKBLOOD changed how I see myself."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&q=80" alt="Client"></div>
+          <div>
+            <div class="author-name">James T.</div>
+            <div class="author-info">Full Sleeve · Japanese</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Elena's fine line botanical piece on my ribs is beyond anything I've seen anywhere in the world. The attention to detail is surgical. I flew in from Paris specifically for her — worth every cent."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80" alt="Client"></div>
+          <div>
+            <div class="author-name">Amélie D.</div>
+            <div class="author-info">Fine Line · Botanical</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"I came in with a terrible old tattoo I'd been hiding for years. Kai transformed it into a geometric mandala that now makes me want to show it off constantly. The cover-up is unbelievable."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80" alt="Client"></div>
+          <div>
+            <div class="author-name">Daniel R.</div>
+            <div class="author-info">Cover Up · Geometric</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The studio atmosphere is unlike anything — calm, creative, no ego. Sarah listened to every one of my anxious requests and delivered a watercolor piece that looks like it was painted directly onto my skin."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&q=80" alt="Client"></div>
+          <div>
+            <div class="author-name">Priya N.</div>
+            <div class="author-info">Watercolor · Custom</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"From consultation to aftercare, every step felt luxurious and professional. INKBLOOD is the Rolls-Royce of tattoo studios. My portrait piece has people genuinely confused whether it's a photograph."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80" alt="Client"></div>
+          <div>
+            <div class="author-name">Michael C.</div>
+            <div class="author-info">Portrait Realism</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="testimonials-nav" id="tNav"></div>
+</section>
+
+<!-- ============================================================
+     PRICING SECTION
+     ============================================================ -->
+<section id="pricing">
+  <div class="pricing-header reveal">
+    <div class="section-label">Investment</div>
+    <h2 class="section-title">Transparent <span class="accent">Pricing</span></h2>
+    <p class="section-body" style="margin: 1rem auto 0; text-align: center;">Art is priceless — but we believe in honesty. Every session includes consultation, design, and aftercare kit.</p>
+  </div>
+
+  <div class="pricing-cards">
+    <div class="price-card reveal" style="transition-delay:0s">
+      <div class="price-tier">Sketch Session</div>
+      <div class="price-amount"><sup>$</sup>150</div>
+      <div class="price-period">Starting Rate / Small Piece</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Up to 4 inches</li>
+        <li>Single session</li>
+        <li>Custom design included</li>
+        <li>Aftercare kit</li>
+        <li>1 revision round</li>
+        <li class="inactive">Touch-up session</li>
+        <li class="inactive">Priority booking</li>
+      </ul>
+      <a href="#booking" class="btn-price">Book This</a>
+    </div>
+    <div class="price-card featured reveal" style="transition-delay:0.1s">
+      <div class="featured-badge">Popular</div>
+      <div class="price-tier">Master Piece</div>
+      <div class="price-amount"><sup>$</sup>450</div>
+      <div class="price-period">Starting Rate / Full Design</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Full custom artwork</li>
+        <li>Multi-session if needed</li>
+        <li>3 revision rounds</li>
+        <li>Aftercare kit</li>
+        <li>Free touch-up included</li>
+        <li>Priority booking</li>
+        <li class="inactive">Concierge service</li>
+      </ul>
+      <a href="#booking" class="btn-price">Book This</a>
+    </div>
+    <div class="price-card reveal" style="transition-delay:0.2s">
+      <div class="price-tier">Full Collector</div>
+      <div class="price-amount"><sup>$</sup>1200</div>
+      <div class="price-period">Starting Rate / Sleeve / Back</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Full concept development</li>
+        <li>Unlimited sessions</li>
+        <li>Unlimited revisions</li>
+        <li>Premium aftercare kit</li>
+        <li>Lifetime touch-ups</li>
+        <li>Priority booking</li>
+        <li>Personal concierge</li>
+      </ul>
+      <a href="#booking" class="btn-price">Book This</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BOOKING / CONTACT SECTION
+     ============================================================ -->
+<section id="booking">
+  <div class="booking-inner">
+    <div class="booking-text reveal-left">
+      <div class="section-label">Get In Touch</div>
+      <h2 class="section-title">Start Your <span class="accent">Journey</span></h2>
+      <p class="section-body">Every great tattoo begins with a conversation. Reach out however feels natural — we respond within 24 hours.</p>
+
+      <div class="booking-contact-items">
+        <div class="contact-item">
+          <div class="ci-icon">📍</div>
+          <div>
+            <div class="ci-label">Studio Address</div>
+            <div class="ci-value">247 Blackwood Ave, Brooklyn NY 11201</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon">📞</div>
+          <div>
+            <div class="ci-label">Phone</div>
+            <div class="ci-value">+1 (718) 555 — 0194</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon">✉</div>
+          <div>
+            <div class="ci-label">Email</div>
+            <div class="ci-value">ink@inkbloodstudio.com</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon">📷</div>
+          <div>
+            <div class="ci-label">Instagram</div>
+            <div class="ci-value">@inkbloodstudio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="booking-form reveal-right">
+      <div class="form-title">✦ Request a Booking</div>
+      <div id="bookingForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" placeholder="Your first name">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" placeholder="Your last name">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" placeholder="+1 (000) 000-0000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Preferred Artist</label>
+          <select>
+            <option>No Preference</option>
+            <option>Marcus Vane — Japanese / Realism</option>
+            <option>Elena Kovac — Fine Line / Botanical</option>
+            <option>Kai Ramos — Geometric / Tribal</option>
+            <option>Sarah Mori — Watercolor / Neo-Trad</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tattoo Style</label>
+            <select>
+              <option>Custom Design</option>
+              <option>Black & Grey Realism</option>
+              <option>Fine Line</option>
+              <option>Japanese Traditional</option>
+              <option>Watercolor</option>
+              <option>Geometric</option>
+              <option>Cover Up</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tell Us Your Vision</label>
+          <textarea placeholder="Describe your tattoo idea, placement, size, inspiration, references..."></textarea>
+        </div>
+        <button class="btn-submit" onclick="submitForm()">Send Booking Request ✦</button>
+      </div>
+      <div class="form-success" id="formSuccess">
+        <div class="check">✦</div>
+        <p>Booking Request Received</p>
+        <p style="font-family:var(--font-body);font-size:1rem;color:var(--silver);margin-top:1rem;text-transform:none;letter-spacing:0">We'll reach out within 24 hours to confirm your session.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     LOCATION SECTION
+     ============================================================ -->
+<section id="location">
+  <div class="location-inner">
+    <div class="reveal-left">
+      <div class="section-label">Find Us</div>
+      <h2 class="section-title">Visit The <span class="accent">Studio</span></h2>
+      <p class="section-body" style="margin-top: 1rem;">Nestled in Brooklyn's creative district — a private, quiet space designed for the work and the soul.</p>
+
+      <div class="hours-grid" style="margin-top: 2rem;">
+        <div class="hours-item">
+          <div class="hours-day">Monday</div>
+          <div class="hours-time hours-closed">Closed</div>
+        </div>
+        <div class="hours-item">
+          <div class="hours-day">Tuesday</div>
+          <div class="hours-time">12pm – 8pm</div>
+        </div>
+        <div class="hours-item">
+          <div class="hours-day">Wednesday</div>
+          <div class="hours-time">12pm – 8pm</div>
+        </div>
+        <div class="hours-item">
+          <div class="hours-day">Thursday</div>
+          <div class="hours-time">12pm – 8pm</div>
+        </div>
+        <div class="hours-item">
+          <div class="hours-day">Friday</div>
+          <div class="hours-time">11am – 9pm</div>
+        </div>
+        <div class="hours-item">
+          <div class="hours-day">Saturday</div>
+          <div class="hours-time">10am – 9pm</div>
+        </div>
+        <div class="hours-item">
+          <div class="hours-day">Sunday</div>
+          <div class="hours-time">11am – 6pm</div>
+        </div>
+        <div class="hours-item">
+          <div class="hours-day">By Appointment</div>
+          <div class="hours-time">Always Available</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-right">
+      <div class="map-placeholder">
+        <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1000&q=80" alt="Brooklyn neighborhood">
+        <div class="map-pin-overlay">
+          <div class="map-pin">📍</div>
+          <div class="map-address">247 Blackwood Ave<br>Brooklyn, NY 11201</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">INK<span>BLOOD</span></div>
+      <p class="footer-brand-desc">Premium tattoo artistry in Brooklyn, New York. Where every mark is a masterwork and every client leaves transformed.</p>
+      <div class="footer-social">
+        <a href="#">ig</a>
+        <a href="#">tt</a>
+        <a href="#">fb</a>
+        <a href="#">yt</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Studio</div>
+      <ul class="footer-links">
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#artists">The Artists</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#process">Our Process</a></li>
+        <li><a href="#location">Visit Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a href="#services">Custom Design</a></li>
+        <li><a href="#services">Realism</a></li>
+        <li><a href="#services">Fine Line</a></li>
+        <li><a href="#services">Japanese Trad.</a></li>
+        <li><a href="#services">Cover Ups</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Stay Updated</div>
+      <div class="footer-newsletter">
+        <input type="email" placeholder="your@email.com">
+        <button>Subscribe ✦</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--smoke);margin-top:1rem;line-height:1.6">New artist spotlights, exclusive flash events, and aftercare tips delivered to your inbox.</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2024 INKBLOOD Studio. All rights reserved.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Aftercare Guide</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ---- LOADER ---- */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('gone');
+  }, 2000);
+});
+
+/* ---- CUSTOM CURSOR ---- */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let ringX = 0, ringY = 0, curX = 0, curY = 0;
+
+document.addEventListener('mousemove', e => {
+  curX = e.clientX; curY = e.clientY;
+  cursor.style.left = curX + 'px';
+  cursor.style.top  = curY + 'px';
+});
+function animateRing() {
+  ringX += (curX - ringX) * 0.12;
+  ringY += (curY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top  = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+/* ---- NAV SCROLL ---- */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+  document.getElementById('backTop').classList.toggle('visible', window.scrollY > 400);
+});
+
+/* ---- MOBILE MENU ---- */
+function toggleMobile() {
+  const m = document.getElementById('mobileMenu');
+  const h = document.getElementById('hamburger');
+  m.classList.toggle('open');
+  h.classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+/* ---- SCROLL REVEAL ---- */
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const delay = e.target.style.transitionDelay || '0s';
+      setTimeout(() => e.target.classList.add('revealed'), parseFloat(delay) * 1000);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => revealObs.observe(el));
+
+/* ---- GALLERY FILTER ---- */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    // In real implementation filter would hide/show items by data attr
+  });
+});
+
+/* ---- LIGHTBOX ---- */
+function openLightbox(el) {
+  const src = el.querySelector('img').src;
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+/* ---- TESTIMONIALS SLIDER ---- */
+const track = document.getElementById('testimonialsTrack');
+const tNav  = document.getElementById('tNav');
+let current = 0;
+const cards = track.querySelectorAll('.testimonial-card');
+let perView = window.innerWidth < 700 ? 1 : window.innerWidth < 1000 ? 2 : 3;
+const total  = Math.ceil(cards.length / perView);
+
+for (let i = 0; i < total; i++) {
+  const dot = document.createElement('div');
+  dot.className = 't-dot' + (i === 0 ? ' active' : '');
+  dot.addEventListener('click', () => goTo(i));
+  tNav.appendChild(dot);
+}
+
+function goTo(n) {
+  current = n;
+  const cardWidth = cards[0].offsetWidth + 32; // gap
+  track.style.transform = `translateX(-${current * perView * cardWidth}px)`;
+  tNav.querySelectorAll('.t-dot').forEach((d, i) => d.classList.toggle('active', i === n));
+}
+
+setInterval(() => goTo((current + 1) % total), 4000);
+
+window.addEventListener('resize', () => {
+  perView = window.innerWidth < 700 ? 1 : window.innerWidth < 1000 ? 2 : 3;
+  goTo(0);
+});
+
+/* ---- FORM SUBMIT ---- */
+function submitForm() {
+  const form = document.getElementById('bookingForm');
+  const success = document.getElementById('formSuccess');
+  form.style.display = 'none';
+  success.style.display = 'block';
+}
+
+/* ---- PARALLAX HERO ---- */
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const heroImg = document.querySelector('.hero-bg img');
+  if (heroImg) heroImg.style.transform = `scale(1.12) translateY(${y * 0.3}px)`;
+  const dividerBg = document.querySelector('.parallax-divider-bg');
+  if (dividerBg) dividerBg.style.transform = `translateY(${(y - dividerBg.closest('.parallax-divider').offsetTop) * 0.2}px)`;
+});
+
+/* ---- NUMBER COUNTER ANIMATION ---- */
+function animateCounter(el, target, suffix) {
+  let count = 0;
+  const inc = target / 60;
+  const timer = setInterval(() => {
+    count += inc;
+    if (count >= target) {
+      count = target;
+      clearInterval(timer);
+    }
+    el.textContent = (count % 1 === 0 ? Math.floor(count) : count.toFixed(1)) + suffix;
+  }, 25);
+}
+
+const statNums = document.querySelectorAll('.stat-num');
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      statsObs.unobserve(e.target);
+      const text = e.target.textContent;
+      const suffix = text.replace(/[\d.]/g, '');
+      const num = parseFloat(text);
+      animateCounter(e.target, num, suffix);
+    }
+  });
+}, { threshold: 0.5 });
+statNums.forEach(n => statsObs.observe(n));
+</script>
+</body>
+</html>
